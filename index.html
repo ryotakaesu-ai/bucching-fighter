@@ -85,7 +85,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
 /* ---------- バトル ---------- */
 .arena{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media (max-width:640px){.arena{grid-template-columns:1fr}}
 .fighter{border:2.5px solid var(--ink);border-radius:16px 12px 18px 11px;padding:12px;background:var(--paper);min-width:0;position:relative}
 .fighter.turn{box-shadow:0 0 0 4px var(--yellow)}
 .fighter.p1 .side{color:var(--red)} .fighter.p2 .side{color:var(--blue)}
@@ -156,18 +155,35 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .note{font-size:13px;color:var(--pencil);line-height:1.6}
 .sound-row{display:flex;justify-content:flex-end;margin-bottom:-6px}
 /* スマホでは、えんぴつと転がすボタンを画面の下に固定する */
+/* スマホ：2人を左右に並べ、えんぴつと転がすボタンは画面の下に固定する。1画面で両方の技表が見えるようにする */
 @media (max-width:640px){
-  .stage{position:sticky;bottom:0;z-index:5;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));
-    padding:6px 16px calc(10px + env(safe-area-inset-bottom,0px));gap:6px;
-    background:var(--paper);border-top:2.5px solid var(--ink);box-shadow:0 -6px 14px rgba(42,42,48,.08)}
-  .desk{height:60px}
-  .pencil{top:6px;transform-origin:center;scale:.78}
-  .result{min-height:44px;font-size:17px}
-  .result .big{font-size:22px}
-  .roll-btn{font-size:19px;padding:11px 26px;width:100%}
-  .moves li{padding:2px 6px;font-size:13px}
-  .f-top .av{width:64px;height:64px}
-  .arena{gap:10px}
+  .wrap.battle{padding-block:8px 0}
+  .bar{margin-bottom:6px;flex-wrap:nowrap}
+  .bar .ttl{display:none}
+  .arena{gap:6px}
+  .fighter{padding:7px 6px;border-width:2px;border-radius:12px 9px 13px 8px}
+  .fighter.turn{box-shadow:0 0 0 3px var(--yellow)}
+  .f-top{gap:5px;align-items:flex-start}
+  .f-top .av{width:42px;height:42px}
+  .side{font-size:11px;line-height:1.2}
+  .f-name{font-size:13px;line-height:1.2;word-break:break-all}
+  .hp{height:9px;margin-top:4px;border-width:1.5px}
+  .hp-num{font-size:10px;margin-top:1px}
+  .moves{margin-top:6px;gap:1px}
+  .moves li{grid-template-columns:14px 1fr;grid-template-areas:"n m" "n v";column-gap:4px;row-gap:0;padding:2px 3px;border-radius:5px;align-items:start}
+  .moves .n{grid-area:n;font-size:14px;line-height:1.3}
+  .moves .m{grid-area:m;font-size:11.5px;line-height:1.3}
+  .moves .v{grid-area:v;font-size:10.5px;line-height:1.25;white-space:normal}
+  .pop{font-size:24px;top:12px;right:6px}
+  .stage{position:sticky;bottom:0;z-index:5;margin-block:8px 0;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));
+    padding:4px 16px calc(8px + env(safe-area-inset-bottom,0px));gap:2px;
+    background:var(--paper);border-top:2px solid var(--ink);box-shadow:0 -6px 14px rgba(42,42,48,.08)}
+  .desk{height:44px}
+  .pencil{top:2px;scale:.62}
+  .result{min-height:38px;font-size:14px;line-height:1.3}
+  .result .big{font-size:19px}
+  .roll-btn{font-size:18px;padding:10px 20px;width:100%;margin-top:4px}
+  .log{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
 </style>
@@ -346,6 +362,7 @@ const app=document.getElementById("app");
 function go(screen){S.screen=screen;render();window.scrollTo(0,0)}
 
 function render(){
+  app.classList.toggle("battle",S.screen==="battle");
   ({title:viewTitle,pick:viewPick,battle:viewBattle,edit:viewEdit})[S.screen]();
 }
 
@@ -444,7 +461,7 @@ function viewBattle(){
           <div class="hp-num">体力 ${Math.max(0,f.hp).toLocaleString()} / ${MAX_HP.toLocaleString()}</div>
         </div></div>
       <ol class="moves">
-        ${f.c.moves.map((m,i)=>`<li class="${b.last&&b.last.k===k&&b.last.face===i?"hit":""}"><span class="n">${i+1}</span><span>${esc(m.name)}</span><span class="v">${moveText(m)}</span></li>`).join("")}
+        ${f.c.moves.map((m,i)=>`<li class="${b.last&&b.last.k===k&&b.last.face===i?"hit":""}"><span class="n">${i+1}</span><span class="m">${esc(m.name)}</span><span class="v">${moveText(m)}</span></li>`).join("")}
       </ol>
     </div>`).join("")}
   </div>
