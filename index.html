@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>ブッチングファイター</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yusei+Magic&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+/* 小学校のノートの1ページ。方眼の上に鉛筆と赤ペンで描いた対戦画面 */
+:root{
+  --paper:#fbfaf3;
+  --grid:#dce6ef;
+  --margin:#f2b8b0;
+  --ink:#2a2a30;
+  --pencil:#55565e;
+  --red:#d6402f;
+  --blue:#2f6fb5;
+  --yellow:#f3c33c;
+  --green:#3d9a5b;
+  --soft:#ecebe2;
+  --font-hand:"Yusei Magic","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  --font-body:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background-color:var(--paper);color:var(--ink);font-family:var(--font-body);font-weight:500;
+  background-image:
+    linear-gradient(90deg,transparent 0 calc(100% - 1px),var(--grid) calc(100% - 1px)),
+    linear-gradient(180deg,transparent 0 calc(100% - 1px),var(--grid) calc(100% - 1px));
+  background-size:22px 22px;
+}
+.wrap{max-width:860px;margin:0 auto;padding-block:20px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--font-hand);font-weight:400;margin:0;text-wrap:balance}
+button{font-family:var(--font-body);font-weight:700;cursor:pointer;color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ---------- タイトル ---------- */
+.title{display:flex;flex-direction:column;align-items:center;gap:6px;padding-block:18px 10px}
+.logo{font-family:var(--font-hand);font-size:clamp(38px,9vw,72px);line-height:1;letter-spacing:.02em;
+  color:var(--ink);transform:rotate(-2deg);position:relative}
+.logo .b{color:var(--red)}
+.logo::after{content:"";position:absolute;left:4%;right:2%;bottom:-6px;height:10px;
+  background:var(--yellow);opacity:.55;z-index:-1;border-radius:40% 60% 50% 45%;transform:rotate(1deg)}
+.sub{font-size:14px;color:var(--pencil)}
+
+.menu{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px}
+.btn{border:2.5px solid var(--ink);background:var(--paper);padding:12px 20px;font-size:17px;border-radius:14px 10px 16px 9px;
+  box-shadow:3px 3px 0 var(--ink);transition:transform .08s, box-shadow .08s}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.red{background:var(--red);color:#fff}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.small{padding:7px 12px;font-size:14px;box-shadow:2px 2px 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+
+.howto{margin:26px auto 0;max-width:560px;font-size:15px;line-height:1.85;
+  border-left:3px solid var(--margin);padding-left:14px}
+.howto b{color:var(--red)}
+
+/* ---------- キャラ選び ---------- */
+.pick-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-block:10px 14px}
+.pick-head h2{font-size:28px}
+.who{font-family:var(--font-hand);font-size:22px}
+.who.p1{color:var(--red)} .who.p2{color:var(--blue)}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.card{border:2.5px solid var(--ink);background:var(--paper);border-radius:16px 12px 18px 10px;padding:12px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.card .av{width:120px;height:120px}
+.card .nm{font-family:var(--font-hand);font-size:21px}
+.card.sel1{outline:4px solid var(--red);outline-offset:2px}
+.card.sel2{outline:4px solid var(--blue);outline-offset:2px}
+.card .tag{position:absolute;top:-12px;left:10px;font-family:var(--font-hand);font-size:14px;color:#fff;padding:2px 8px;border-radius:8px}
+.card .tag.t1{background:var(--red)} .card .tag.t2{background:var(--blue);left:auto;right:10px}
+.card .mini{font-size:12px;color:var(--pencil);line-height:1.5}
+.card.add{border-style:dashed;justify-content:center;min-height:200px;color:var(--pencil);font-family:var(--font-hand);font-size:20px}
+.pick-foot{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+
+/* ---------- バトル ---------- */
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.arena{grid-template-columns:1fr}}
+.fighter{border:2.5px solid var(--ink);border-radius:16px 12px 18px 11px;padding:12px;background:var(--paper);min-width:0;position:relative}
+.fighter.turn{box-shadow:0 0 0 4px var(--yellow)}
+.fighter.p1 .side{color:var(--red)} .fighter.p2 .side{color:var(--blue)}
+.f-top{display:flex;gap:10px;align-items:center}
+.f-top .av{width:84px;height:84px;flex:none}
+.f-info{flex:1;min-width:0}
+.side{font-family:var(--font-hand);font-size:14px}
+.f-name{font-family:var(--font-hand);font-size:22px;line-height:1.2}
+.hp{margin-top:6px;height:16px;border:2px solid var(--ink);border-radius:9px;overflow:hidden;background:var(--soft)}
+.hp i{display:block;height:100%;background:var(--green);transition:width .5s ease, background .3s}
+.hp-num{font-size:13px;font-variant-numeric:tabular-nums;margin-top:3px;color:var(--pencil)}
+.moves{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:3px}
+.moves li{display:grid;grid-template-columns:26px 1fr auto;gap:6px;align-items:center;font-size:14px;padding:3px 6px;border-radius:7px}
+.moves .n{font-family:var(--font-hand);font-size:17px;text-align:center}
+.moves .v{font-variant-numeric:tabular-nums;font-size:13px;color:var(--pencil);white-space:nowrap}
+.moves li.hit{background:var(--yellow);animation:flash .5s 2}
+.moves li.hit .v{color:var(--ink);font-weight:900}
+@keyframes flash{50%{background:transparent}}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-8px) rotate(-1deg)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.pop{position:absolute;top:30px;right:16px;font-family:var(--font-hand);font-size:34px;pointer-events:none;
+  animation:pop 1.2s ease-out forwards;white-space:nowrap}
+.pop.dmg{color:var(--red)} .pop.heal{color:var(--green)} .pop.miss{color:var(--pencil)}
+@keyframes pop{0%{opacity:0;transform:translateY(10px) scale(.6)}15%{opacity:1;transform:scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+
+.stage{margin-block:16px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.desk{width:100%;max-width:520px;height:96px;position:relative;overflow:hidden}
+.pencil{position:absolute;top:20px;left:50%;height:56px;width:250px;margin-left:-125px;display:flex;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.18))}
+.pencil .end{width:22px;background:#e7a3a8;border:2px solid var(--ink);border-right:none;border-radius:8px 0 0 8px}
+.pencil .ring{width:12px;background:repeating-linear-gradient(90deg,#c9c9c9 0 3px,#9d9d9d 3px 5px);border:2px solid var(--ink);border-left:none;border-right:none}
+.pencil .body{flex:1;border:2px solid var(--ink);border-left:none;border-right:none;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#f7d64a 0 30%,#e9b928 30% 70%,#d39b18 70%)}
+.pencil .body .face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;
+  font-family:var(--font-hand);font-size:30px;color:var(--ink)}
+.pencil .body .face small{font-size:13px;font-family:var(--font-body);font-weight:700}
+.pencil .tip{width:0;height:0;border-top:28px solid transparent;border-bottom:28px solid transparent;border-left:44px solid #e8c69a;position:relative}
+.pencil .tip::after{content:"";position:absolute;left:-15px;top:-8px;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:15px solid var(--ink)}
+.pencil.rolling .body{animation:roll .12s linear infinite}
+@keyframes roll{0%{background-position:0 0}100%{background-position:0 56px}}
+.pencil.rolling .body{background:repeating-linear-gradient(180deg,#f7d64a 0 17px,#e9b928 17px 36px,#d39b18 36px 56px)}
+.result{min-height:56px;text-align:center;font-family:var(--font-hand);font-size:22px;line-height:1.35;padding-inline:6px}
+.result .big{font-size:30px;color:var(--red)}
+.roll-btn{font-size:22px;padding:14px 34px}
+.log{margin-top:6px;font-size:13px;color:var(--pencil);max-height:120px;overflow:auto;border-top:1.5px dashed var(--pencil);padding-top:8px;line-height:1.7}
+.bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.bar .ttl{font-family:var(--font-hand);font-size:22px}
+
+/* ---------- 勝利 ---------- */
+.overlay{position:fixed;inset:0;background:rgba(251,250,243,.94);display:flex;align-items:center;justify-content:center;z-index:20;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.win{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.win .av{width:170px;height:170px;animation:bounce 1s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-10px) rotate(3deg)}}
+.win h2{font-size:clamp(30px,7vw,48px);color:var(--red);transform:rotate(-2deg)}
+.win p{margin:0;font-size:15px;color:var(--pencil)}
+
+/* ---------- キャラ作り ---------- */
+.editor{display:flex;flex-direction:column;gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.field input,.field select{font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--ink);border-radius:9px;background:#fff;color:var(--ink);min-width:0}
+.row6{display:grid;grid-template-columns:28px 1fr 120px 92px;gap:6px;align-items:center}
+@media (max-width:520px){.row6{grid-template-columns:24px 1fr 1fr;}.row6 .val{grid-column:2 / 4}}
+.row6 .n{font-family:var(--font-hand);font-size:20px;text-align:center}
+.row6 input,.row6 select{font:inherit;font-size:15px;padding:7px 8px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);min-width:0;width:100%}
+.colors{display:flex;gap:8px;flex-wrap:wrap}
+.colors button{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--ink)}
+.colors button.on{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--ink)}
+.note{font-size:13px;color:var(--pencil);line-height:1.6}
+.sound-row{display:flex;justify-content:flex-end;margin-bottom:-6px}
+/* スマホでは、えんぴつと転がすボタンを画面の下に固定する */
+@media (max-width:640px){
+  .stage{position:sticky;bottom:0;z-index:5;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));
+    padding:6px 16px calc(10px + env(safe-area-inset-bottom,0px));gap:6px;
+    background:var(--paper);border-top:2.5px solid var(--ink);box-shadow:0 -6px 14px rgba(42,42,48,.08)}
+  .desk{height:60px}
+  .pencil{top:6px;transform-origin:center;scale:.78}
+  .result{min-height:44px;font-size:17px}
+  .result .big{font-size:22px}
+  .roll-btn{font-size:19px;padding:11px 26px;width:100%}
+  .moves li{padding:2px 6px;font-size:13px}
+  .f-top .av{width:64px;height:64px}
+  .arena{gap:10px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script>
+/* ===== キャラの絵（SVG） ===== */
+const ART = {
+  okita: `<svg viewBox="0 0 120 120" class="av" aria-hidden="true">
+    <path d="M94 44 Q116 46 110 80 Q104 62 94 58Z" fill="#2a2a30"/>
+    <path d="M36 118 Q36 88 60 88 Q84 88 84 118Z" fill="#8fd0e8" stroke="#2a2a30" stroke-width="3"/>
+    <path d="M38 112 l5-6 5 6 5-6 5 6 5-6 5 6 5-6 5 6 4 -4" fill="none" stroke="#fff" stroke-width="3.5"/>
+    <path d="M60 89 l-5 14 M60 89 l5 14" stroke="#2a2a30" stroke-width="2.5"/>
+    <path d="M20 66 Q18 38 32 30 L28 4 L50 24 Q60 22 70 24 L92 4 L88 30 Q102 38 100 66 Q98 92 60 92 Q22 92 20 66Z" fill="#fff" stroke="#2a2a30" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M32 26 L31 12 L42 22Z M88 26 L89 12 L78 22Z" fill="#f6c3c3"/>
+    <path d="M22 44 Q60 32 98 44" fill="none" stroke="#2a2a30" stroke-width="9" stroke-linecap="round"/>
+    <path d="M22 44 Q60 32 98 44" fill="none" stroke="#8fd0e8" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M42 64 L50 55 M70 55 L78 64" stroke="#2a2a30" stroke-width="3.5" stroke-linecap="round"/>
+    <ellipse cx="36" cy="72" rx="5.5" ry="3" fill="#f6a5a5"/><ellipse cx="84" cy="72" rx="5.5" ry="3" fill="#f6a5a5"/>
+    <path d="M51 68 L60 84 L69 68 M54 73.5 h12" fill="none" stroke="#2a2a30" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M86 116 L104 86" stroke="#2a2a30" stroke-width="5" stroke-linecap="round"/>
+    <path d="M102 90 L114 68" stroke="#c9ced6" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M97 92 l10 5" stroke="#2a2a30" stroke-width="3" stroke-linecap="round"/></svg>`,
+  neet: `<svg viewBox="0 0 120 120" class="av" aria-hidden="true">
+    <path d="M42 82 Q28 80 22 90 M78 80 Q94 74 98 60" fill="none" stroke="#2a2a30" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M50 104 L46 117 h-8 M70 104 L74 117 h8" fill="none" stroke="#2a2a30" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <g font-family="Zen Maru Gothic, sans-serif" font-weight="900" font-size="52" text-anchor="middle" stroke-linejoin="round" stroke-linecap="round">
+      <text x="60" y="50" fill="#2a2a30" stroke="#2a2a30" stroke-width="10">2</text>
+      <text x="60" y="102" fill="#2a2a30" stroke="#2a2a30" stroke-width="10">3</text>
+      <text x="60" y="102" fill="#a7adb6" stroke="#a7adb6" stroke-width="5">3</text>
+      <text x="60" y="50" fill="#a7adb6" stroke="#a7adb6" stroke-width="5">2</text></g>
+    <circle cx="50" cy="28" r="7" fill="#fff" stroke="#2a2a30" stroke-width="2.5"/>
+    <circle cx="70" cy="28" r="7" fill="#fff" stroke="#2a2a30" stroke-width="2.5"/>
+    <path d="M57 27 h6" stroke="#2a2a30" stroke-width="2.5"/>
+    <path d="M47 29 h6 M67 29 h6" stroke="#2a2a30" stroke-width="2.8" stroke-linecap="round"/>
+    <ellipse cx="42" cy="37" rx="3.5" ry="2.2" fill="#f6a5a5"/><ellipse cx="78" cy="37" rx="3.5" ry="2.2" fill="#f6a5a5"/>
+    <path d="M56 39 Q60 37 64 40" fill="none" stroke="#2a2a30" stroke-width="2.3" stroke-linecap="round"/>
+    <g transform="translate(70 -1) rotate(18)">
+      <path d="M0 16 Q2 0 14 0 Q26 0 28 16Z" fill="#e2553f" stroke="#2a2a30" stroke-width="2.5"/>
+      <path d="M4 4 l-4 -7 l8 4 M24 4 l4 -7 l-8 4" fill="#fff" stroke="#2a2a30" stroke-width="2"/>
+      <circle cx="10" cy="9" r="1.8" fill="#2a2a30"/><circle cx="18" cy="9" r="1.8" fill="#2a2a30"/></g>
+    <path d="M12 88 h16 l-2 13 h-12Z" fill="#f2d28c" stroke="#2a2a30" stroke-width="2.5"/>
+    <circle cx="17" cy="86" r="2.8" fill="#e7c06a" stroke="#2a2a30" stroke-width="1.5"/><circle cx="23" cy="85" r="2.8" fill="#e7c06a" stroke="#2a2a30" stroke-width="1.5"/></svg>`,
+  jinde: `<svg viewBox="0 0 120 120" class="av" aria-hidden="true">
+    <path d="M52 100 L50 114 M68 100 L70 114" stroke="#ffe3cf" stroke-width="6" stroke-linecap="round"/>
+    <path d="M52 100 L50 114 M68 100 L70 114" fill="none" stroke="#2a2a30" stroke-width="1.5" opacity=".0"/>
+    <path d="M42 116 h12 M66 116 h12" stroke="#2a2a30" stroke-width="5" stroke-linecap="round"/>
+    <path d="M47 64 L30 78 L24 66 M73 64 L92 50 L96 36" fill="none" stroke="#2a2a30" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M47 64 L30 78 L24 66 M73 64 L92 50 L96 36" fill="none" stroke="#ffe3cf" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="96" cy="33" r="5" fill="#ffe3cf" stroke="#2a2a30" stroke-width="2.5"/>
+    <path d="M47 62 Q60 58 73 62 L71 92 H49Z" fill="#3d9a5b" stroke="#2a2a30" stroke-width="3" stroke-linejoin="round"/>
+    <text x="60" y="84" text-anchor="middle" font-family="Yusei Magic, sans-serif" font-size="13" fill="#fff">神</text>
+    <path d="M48 90 H72 L72 102 H62 L60 96 L58 102 H48Z" fill="#2c3e66" stroke="#2a2a30" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="56" y="52" width="8" height="8" fill="#ffe3cf" stroke="#2a2a30" stroke-width="2"/>
+    <ellipse cx="60" cy="34" rx="22" ry="24" fill="#ffe3cf" stroke="#2a2a30" stroke-width="3"/>
+    <path d="M38 34 Q37 10 60 9 Q83 10 82 34 Q80 24 74 22 L72 17 L68 21 L64 15 L60 20 L56 15 L52 21 L48 17 L46 22 Q40 24 38 34Z" fill="#2a2a30"/>
+    <circle cx="37" cy="38" r="4" fill="#ffe3cf" stroke="#2a2a30" stroke-width="2.5"/><circle cx="83" cy="38" r="4" fill="#ffe3cf" stroke="#2a2a30" stroke-width="2.5"/>
+    <path d="M42 26 L55 31 M78 26 L65 31" stroke="#2a2a30" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M42 32 Q50 33 56 37 Q50 42 45 38Z M78 32 Q70 33 64 37 Q70 42 75 38Z" fill="#2a2a30"/>
+    <circle cx="49" cy="36.5" r="1.1" fill="#fff"/><circle cx="71" cy="36.5" r="1.1" fill="#fff"/>
+    <path d="M53 47 Q60 52 67 46" fill="none" stroke="#2a2a30" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M44 44 l3 -1 M76 44 l-3 -1" stroke="#f6a5a5" stroke-width="2" stroke-linecap="round"/></svg>`,
+  daichan: `<svg viewBox="0 0 120 120" class="av" aria-hidden="true">
+    <path d="M28 118 Q28 84 60 84 Q92 84 92 118Z" fill="#c9a77c" stroke="#2a2a30" stroke-width="3"/>
+    <path d="M48 86 Q60 92 72 86 L70 118 H50Z" fill="#2a2a30"/>
+    <path d="M48 86 L44 104 L52 100 L50 118 M72 86 L76 104 L68 100 L70 118" fill="none" stroke="#2a2a30" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="52" y="78" width="16" height="10" rx="4" fill="#2a2a30"/>
+    <circle cx="60" cy="54" r="28" fill="#ffe3cf" stroke="#2a2a30" stroke-width="3"/>
+    <path d="M32 50 Q28 22 56 20 Q86 18 89 46 Q84 34 74 32 Q58 30 50 38 Q44 34 38 40 Q34 44 32 50Z" fill="#3b2f2a"/>
+    <path d="M50 38 Q62 26 82 32" fill="none" stroke="#5a4a40" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="48" cy="56" r="8" fill="#fff" fill-opacity=".35" stroke="#2a2a30" stroke-width="1.8"/>
+    <circle cx="72" cy="56" r="8" fill="#fff" fill-opacity=".35" stroke="#2a2a30" stroke-width="1.8"/>
+    <path d="M56 55 Q60 52 64 55 M40 55 L33 52 M80 55 L87 52" fill="none" stroke="#2a2a30" stroke-width="1.8"/>
+    <path d="M44 57 Q48 53 52 57 M68 57 Q72 53 76 57" fill="none" stroke="#2a2a30" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="38" cy="68" rx="4.5" ry="2.6" fill="#f6a5a5"/><ellipse cx="82" cy="68" rx="4.5" ry="2.6" fill="#f6a5a5"/>
+    <path d="M54 70 Q60 74 66 69" fill="none" stroke="#2a2a30" stroke-width="2.4" stroke-linecap="round"/>
+    <g transform="rotate(-10 104 96)">
+      <rect x="88" y="78" width="30" height="36" rx="2" fill="#fff" stroke="#2a2a30" stroke-width="2.5"/>
+      <path d="M93 84 h20 v24 h-20Z M93 96 h10 v12 M103 84 v6" fill="none" stroke="#2f6fb5" stroke-width="1.5"/>
+      <path d="M106 102 a4 4 0 0 1 7 0" fill="none" stroke="#2f6fb5" stroke-width="1.5"/></g>
+    <path d="M14 112 L30 78" stroke="#2a2a30" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M30 78 l2 -4" stroke="#c9a77c" stroke-width="3.5" stroke-linecap="round"/></svg>`
+};
+function customArt(c){
+  const ch=(c.name||"？").trim().charAt(0)||"？";
+  return `<svg viewBox="0 0 120 120" class="av" aria-hidden="true">
+    <path d="M26 114 Q60 72 94 114Z" fill="${c.color}" stroke="#2a2a30" stroke-width="3"/>
+    <circle cx="60" cy="54" r="32" fill="#ffe3cf" stroke="#2a2a30" stroke-width="3"/>
+    <circle cx="49" cy="52" r="4.5" fill="#2a2a30"/><circle cx="71" cy="52" r="4.5" fill="#2a2a30"/>
+    <path d="M52 66 Q60 72 68 66" fill="none" stroke="#2a2a30" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="60" cy="18" r="14" fill="${c.color}" stroke="#2a2a30" stroke-width="2.5"/>
+    <text x="60" y="24" text-anchor="middle" font-family="Yusei Magic, sans-serif" font-size="16" fill="#fff">${esc(ch)}</text></svg>`;
+}
+function artOf(c){return ART[c.art]||customArt(c)}
+
+/* ===== キャラのデータ =====
+   type: atk=ダメージ / miss=ミス / heal=回復 / again=ダメージ＋もう1回 / rand=ランダムダメージ */
+const DEFAULTS = [
+  {id:"okita",art:"okita",name:"沖田ブッチ",color:"#8fd0e8",quote:"かわいい顔して三段突き",moves:[
+    {name:"三段突き・ブッチ",type:"atk",v:5000},
+    {name:"菊一文字ぎり",type:"atk",v:2000},
+    {name:"コホコホ…（せきこみ）",type:"miss",v:0},
+    {name:"だんご休けい",type:"heal",v:1500},
+    {name:"天然理心流",type:"atk",v:3000},
+    {name:"ブッチの舞",type:"again",v:1000}]},
+  {id:"neet",art:"neet",name:"2月3日マン",color:"#9aa0a8",quote:"働かない。でも節分だけは本気",moves:[
+    {name:"二度寝バスター",type:"atk",v:5000},
+    {name:"カップめん投げ",type:"atk",v:1500},
+    {name:"母ちゃんに呼ばれる",type:"miss",v:0},
+    {name:"ゲーム徹夜パンチ",type:"atk",v:3000},
+    {name:"こたつで回復",type:"heal",v:2000},
+    {name:"節分・豆まき乱れうち",type:"rand",v:1000,v2:4500}]},
+  {id:"jinde",art:"jinde",name:"神出マン",color:"#3d9a5b",quote:"細いけど、すばしっこい",moves:[
+    {name:"ドッジボール剛速球",type:"atk",v:5000},
+    {name:"ランドセルアタック",type:"atk",v:2000},
+    {name:"宿題忘れて廊下に立つ",type:"miss",v:0},
+    {name:"給食おかわりで回復",type:"heal",v:1500},
+    {name:"じゃんけん必勝法",type:"rand",v:1000,v2:4000},
+    {name:"鉄棒・大車輪",type:"again",v:1000}]},
+  {id:"daichan",art:"daichan",name:"一級建築士大ちゃん",color:"#c9a77c",quote:"私服はおしゃれ、図面はもっとおしゃれ",moves:[
+    {name:"一級建築士の本気設計",type:"atk",v:5000},
+    {name:"三角スケールさばき",type:"atk",v:2000},
+    {name:"施主さんから電話",type:"miss",v:0},
+    {name:"カフェで打ち合わせ",type:"heal",v:1500},
+    {name:"スケッチ乱れがき",type:"rand",v:1000,v2:4000},
+    {name:"コンペ一発通過",type:"again",v:1000}]}
+];
+const MAX_HP = 10000;
+const COLORS = ["#d6402f","#e98a2b","#f3c33c","#3d9a5b","#2f6fb5","#7b56b3","#e57aa8","#555a66"];
+const TYPE_LABEL = {atk:"ダメージ",miss:"ミス",heal:"回復",again:"ダメージ＋もう1回",rand:"ランダム"};
+
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function loadChars(){
+  try{const s=localStorage.getItem("bucching-custom");if(s){const a=JSON.parse(s);if(Array.isArray(a))return a}}catch(e){}
+  return [];
+}
+function saveChars(){try{localStorage.setItem("bucching-custom",JSON.stringify(S.custom))}catch(e){}}
+function allChars(){return DEFAULTS.concat(S.custom)}
+function moveText(m){
+  if(m.type==="miss")return "ミス 0";
+  if(m.type==="heal")return "回復 +"+m.v.toLocaleString();
+  if(m.type==="again")return m.v.toLocaleString()+"＋もう1回";
+  if(m.type==="rand")return m.v.toLocaleString()+"〜"+m.v2.toLocaleString();
+  return m.v.toLocaleString();
+}
+
+/* ===== 音 ===== */
+let AC=null, soundOn=true;
+function beep(f,d,type="square",vol=.06,slide){
+  if(!soundOn)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+    if(slide)o.frequency.exponentialRampToValueAtTime(slide,AC.currentTime+d);
+    g.gain.value=vol;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);
+    o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);
+  }catch(e){}
+}
+const sfx={
+  tick:()=>beep(900+Math.random()*300,.03,"square",.03),
+  hit:(big)=>{beep(big?160:240,.35,"sawtooth",.09,50);if(big)setTimeout(()=>beep(90,.4,"square",.08,40),90)},
+  heal:()=>{beep(660,.12,"sine",.08);setTimeout(()=>beep(990,.18,"sine",.08),110)},
+  miss:()=>beep(300,.3,"triangle",.07,120),
+  win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.22,"square",.06),i*150))
+};
+function soundBtn(){return `<button class="btn small" data-sound aria-pressed="${soundOn}">音 ${soundOn?"ON":"OFF"}</button>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-sound]");if(!b)return;
+  soundOn=!soundOn;app.querySelectorAll("[data-sound]").forEach(x=>{x.textContent="音 "+(soundOn?"ON":"OFF");x.setAttribute("aria-pressed",soundOn)})});
+
+/* ===== 状態 ===== */
+const S={screen:"title",mode:"2p",pick:[null,null],custom:loadChars(),edit:null,
+  b:null};
+const app=document.getElementById("app");
+function go(screen){S.screen=screen;render();window.scrollTo(0,0)}
+
+function render(){
+  ({title:viewTitle,pick:viewPick,battle:viewBattle,edit:viewEdit})[S.screen]();
+}
+
+/* ----- タイトル ----- */
+function viewTitle(){
+  app.innerHTML=`
+  <div class="sound-row">${soundBtn()}</div>
+  <div class="title">
+    <div class="logo"><span class="b">ブッチ</span>ングファイター</div>
+    <div class="sub">えんぴつサイコロで戦う、教室の格闘ゲーム</div>
+  </div>
+  <div class="roster" style="max-width:720px;margin:18px auto 0;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+    ${DEFAULTS.map(c=>`<div style="text-align:center">${artOf(c).replace('class="av"','class="av" style="width:100%;max-width:130px;height:auto"')}<div class="nm" style="font-family:var(--font-hand);font-size:17px">${esc(c.name)}</div></div>`).join("")}
+  </div>
+  <div class="menu">
+    <button class="btn red" id="m2p">2人で対戦</button>
+    <button class="btn blue" id="mcpu">コンピュータと対戦</button>
+    <button class="btn" id="mnew">キャラを作る</button>
+  </div>
+  <div class="howto">
+    1. キャラを1人ずつ選ぶ。<br>
+    2. 自分の番になったら、<b>えんぴつを転がす</b>。<br>
+    3. 出た目（1〜6）の技が決まる。ダメージ、回復、ミス、もう1回がある。<br>
+    4. 相手の体力 ${MAX_HP.toLocaleString()} を先に0にしたほうの勝ち。<br>
+    スマホ1台を交互に回して遊べます。
+  </div>`;
+  m2p.onclick=()=>{S.mode="2p";S.pick=[null,null];go("pick")};
+  mcpu.onclick=()=>{S.mode="cpu";S.pick=[null,null];go("pick")};
+  mnew.onclick=()=>openEditor(null,"title");
+}
+
+/* ----- キャラ選び ----- */
+function viewPick(){
+  const step=S.pick[0]===null?0:1;
+  const who=step===0?(S.mode==="cpu"?"あなた":"1P"):(S.mode==="cpu"?"コンピュータ":"2P");
+  const chars=allChars();
+  app.innerHTML=`
+  <div class="pick-head">
+    <button class="btn small" id="back">もどる</button>
+    <div class="who ${step===0?"p1":"p2"}">${who}のキャラを選んでください</div>
+  </div>
+  <div class="roster">
+    ${chars.map((c,i)=>`
+      <div class="card ${S.pick[0]===i?"sel1":""}" >
+        ${S.pick[0]===i?`<span class="tag t1">${S.mode==="cpu"?"あなた":"1P"}</span>`:""}
+        ${artOf(c)}
+        <div class="nm">${esc(c.name)}</div>
+        <div class="mini">${esc(c.quote||"")}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
+          <button class="btn small ${step===0?"red":"blue"}" data-pick="${i}">これにする</button>
+          ${i>=DEFAULTS.length?`<button class="btn small" data-edit="${i}">なおす</button>`:""}
+        </div>
+      </div>`).join("")}
+    <button class="card add" id="addc">＋ キャラを作る</button>
+  </div>
+  <div class="pick-foot">
+    ${S.mode==="cpu"&&step===1?`<button class="btn" id="rnd">おまかせ</button>`:""}
+  </div>`;
+  back.onclick=()=>{if(step===1){S.pick=[null,null];render()}else go("title")};
+  addc.onclick=()=>openEditor(null,"pick");
+  app.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.pick;
+    if(step===0){S.pick[0]=i;render()}else{S.pick[1]=i;startBattle()}
+  });
+  app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEditor(+b.dataset.edit-DEFAULTS.length,"pick"));
+  if(window.rnd)rnd.onclick=()=>{S.pick[1]=Math.floor(Math.random()*chars.length);startBattle()};
+}
+
+/* ----- バトル ----- */
+function startBattle(){
+  const chars=allChars();
+  S.b={f:[0,1].map(k=>({c:clone(chars[S.pick[k]]),hp:MAX_HP})),turn:Math.random()<.5?0:1,busy:false,log:[],last:null,round:1};
+  go("battle");
+  S.b.log.unshift(`じゃんけんの結果、${sideName(S.b.turn)}（${S.b.f[S.b.turn].c.name}）が先攻。`);
+  render();
+  maybeCpu();
+}
+function sideName(k){return S.mode==="cpu"?(k===0?"あなた":"コンピュータ"):(k===0?"1P":"2P")}
+function viewBattle(){
+  const b=S.b;
+  const isCpuTurn=S.mode==="cpu"&&b.turn===1;
+  app.innerHTML=`
+  <div class="bar">
+    <button class="btn small" id="quit">やめる</button>
+    <div class="ttl"><span style="color:var(--red)">ブッチ</span>ングファイター</div>
+    <div style="display:flex;gap:8px;align-items:center"><span class="note">${b.round}ターン目</span>${soundBtn()}</div>
+  </div>
+  <div class="arena">
+    ${b.f.map((f,k)=>`
+    <div class="fighter p${k+1} ${b.turn===k?"turn":""}" id="fg${k}">
+      <div class="f-top">${artOf(f.c)}
+        <div class="f-info">
+          <div class="side">${sideName(k)}${b.turn===k?"　← ばん":""}</div>
+          <div class="f-name">${esc(f.c.name)}</div>
+          <div class="hp"><i style="width:${Math.max(0,f.hp)/MAX_HP*100}%;background:${hpColor(f.hp)}"></i></div>
+          <div class="hp-num">体力 ${Math.max(0,f.hp).toLocaleString()} / ${MAX_HP.toLocaleString()}</div>
+        </div></div>
+      <ol class="moves">
+        ${f.c.moves.map((m,i)=>`<li class="${b.last&&b.last.k===k&&b.last.face===i?"hit":""}"><span class="n">${i+1}</span><span>${esc(m.name)}</span><span class="v">${moveText(m)}</span></li>`).join("")}
+      </ol>
+    </div>`).join("")}
+  </div>
+  <div class="stage">
+    <div class="desk"><div class="pencil" id="pencil">
+      <div class="end"></div><div class="ring"></div>
+      <div class="body"><div class="face" id="face">${b.last?b.last.face+1:"?"}<small>${b.last?"の目":"ころがしてね"}</small></div></div>
+      <div class="tip"></div></div></div>
+    <div class="result" id="result">${b.last?b.last.msg:`${sideName(b.turn)}の番です`}</div>
+    <button class="btn ${b.turn===0?"red":"blue"} roll-btn" id="roll" ${b.busy||isCpuTurn?"disabled":""}>
+      ${isCpuTurn?"コンピュータが考え中…":"えんぴつを転がす"}</button>
+  </div>
+  <div class="log" aria-live="polite">${b.log.map(esc).join("<br>")}</div>`;
+  quit.onclick=()=>go("title");
+  roll.onclick=()=>doRoll();
+}
+function hpColor(hp){return hp>MAX_HP*.5?"var(--green)":hp>MAX_HP*.25?"var(--yellow)":"var(--red)"}
+
+function doRoll(){
+  const b=S.b;if(b.busy)return;b.busy=true;
+  const btn=document.getElementById("roll");btn.disabled=true;
+  const pencil=document.getElementById("pencil"),face=document.getElementById("face");
+  document.getElementById("result").textContent="ころころころ…";
+  app.querySelectorAll(".moves li.hit").forEach(li=>li.classList.remove("hit"));
+  pencil.classList.add("rolling");
+  const final=Math.floor(Math.random()*6);
+  const steps=18+Math.floor(Math.random()*6);let n=0;
+  const startX=-140, endX=Math.random()*60-30;
+  (function step(){
+    n++;
+    const t=n/steps;
+    const shown=n>=steps?final:Math.floor(Math.random()*6);
+    face.innerHTML=`${shown+1}<small>${n>=steps?"の目":""}</small>`;
+    pencil.style.transform=`translateX(${startX+(endX-startX)*(1-Math.pow(1-t,3))}px)`;
+    sfx.tick();
+    if(n<steps)setTimeout(step,40+t*t*160);
+    else{pencil.classList.remove("rolling");setTimeout(()=>resolve(final),250)}
+  })();
+}
+
+function resolve(face){
+  const b=S.b,k=b.turn,me=b.f[k],op=b.f[1-k],m=me.c.moves[face];
+  let msg="",again=false,pop=null,target=1-k;
+  const who=me.c.name;
+  if(m.type==="miss"){
+    msg=`${face+1}の目「${esc(m.name)}」<br><span class="big" style="color:var(--pencil)">ミス！</span>`;
+    pop={cls:"miss",t:"ミス",k};sfx.miss();
+    b.log.unshift(`${who}：${face+1}「${m.name}」→ ミス`);
+  }else if(m.type==="heal"){
+    const before=me.hp;me.hp=Math.min(MAX_HP,me.hp+m.v);
+    msg=`${face+1}の目「${esc(m.name)}」<br><span class="big" style="color:var(--green)">体力 +${(me.hp-before).toLocaleString()}</span>`;
+    pop={cls:"heal",t:"+"+(me.hp-before).toLocaleString(),k};sfx.heal();
+    b.log.unshift(`${who}：${face+1}「${m.name}」→ 回復 ${(me.hp-before).toLocaleString()}`);
+  }else{
+    let d=m.v;
+    if(m.type==="rand")d=Math.round((m.v+Math.random()*(m.v2-m.v))/100)*100;
+    op.hp-=d;
+    again=m.type==="again"&&op.hp>0;
+    msg=`${face+1}の目「${esc(m.name)}」<br><span class="big">${d.toLocaleString()} ダメージ！</span>${again?"　もう1回！":""}`;
+    pop={cls:"dmg",t:"-"+d.toLocaleString(),k:target};sfx.hit(d>=4000);
+    b.log.unshift(`${who}：${face+1}「${m.name}」→ ${d.toLocaleString()}ダメージ${again?"（もう1回）":""}`);
+  }
+  b.last={k,face,msg};
+  const winner=op.hp<=0?k:null;
+  if(winner===null&&!again){b.turn=1-k;if(b.turn===0||S.mode==="2p"&&b.turn===0)b.round++;if(S.mode==="2p"&&b.turn===0){} }
+  b.busy=false;
+  render();
+  if(pop){
+    const el=document.getElementById("fg"+pop.k);
+    if(pop.cls==="dmg")el.classList.add("shake");
+    const p=document.createElement("div");p.className="pop "+pop.cls;p.textContent=pop.t;el.appendChild(p);
+  }
+  if(winner!==null){setTimeout(()=>showWin(winner),900);return}
+  maybeCpu();
+}
+function maybeCpu(){
+  const b=S.b;
+  if(S.mode==="cpu"&&b.turn===1&&b.f[0].hp>0&&b.f[1].hp>0){setTimeout(()=>{if(S.screen==="battle"&&S.b===b)doRoll()},1100)}
+}
+function showWin(k){
+  const b=S.b,w=b.f[k];
+  sfx.win();
+  const o=document.createElement("div");o.className="overlay";
+  o.innerHTML=`<div class="win">${artOf(w.c)}
+    <h2>${esc(w.c.name)}の勝ち！</h2>
+    <p>${sideName(k)}の勝利。${b.round}ターンで決着。残り体力 ${w.hp.toLocaleString()}</p>
+    <div class="menu" style="margin-top:6px">
+      <button class="btn red" id="again">同じキャラでもう一回</button>
+      <button class="btn" id="repick">キャラを選びなおす</button>
+      <button class="btn" id="totitle">タイトルへ</button></div></div>`;
+  document.body.appendChild(o);
+  const close=()=>o.remove();
+  o.querySelector("#again").onclick=()=>{close();startBattle()};
+  o.querySelector("#repick").onclick=()=>{close();S.pick=[null,null];go("pick")};
+  o.querySelector("#totitle").onclick=()=>{close();go("title")};
+}
+
+/* ----- キャラ作り ----- */
+function openEditor(idx,from){
+  S.edit={idx,from,c:idx===null?{id:"c"+Date.now(),art:"custom",name:"",color:COLORS[0],quote:"",moves:[
+    {name:"",type:"atk",v:5000},{name:"",type:"atk",v:1000},{name:"",type:"miss",v:0},
+    {name:"",type:"atk",v:2000},{name:"",type:"heal",v:1500},{name:"",type:"atk",v:3000}]}:clone(S.custom[idx])};
+  go("edit");
+}
+function viewEdit(){
+  const e=S.edit,c=e.c;
+  app.innerHTML=`
+  <div class="pick-head"><button class="btn small" id="back">もどる</button><h2>${e.idx===null?"キャラを作る":"キャラをなおす"}</h2></div>
+  <div class="editor">
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <div id="prev" style="width:110px">${customArt(c).replace('class="av"','class="av" style="width:110px;height:110px"')}</div>
+      <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:10px">
+        <label class="field">名前<input id="ename" maxlength="14" value="${esc(c.name)}" placeholder="例：給食当番マン"></label>
+        <label class="field">ひとこと<input id="equote" maxlength="24" value="${esc(c.quote||"")}" placeholder="例：牛乳だけは残さない"></label>
+      </div>
+    </div>
+    <div class="field">色<div class="colors">${COLORS.map(col=>`<button style="background:${col}" data-col="${col}" class="${c.color===col?"on":""}" aria-label="色 ${col}"></button>`).join("")}</div></div>
+    <div class="field">えんぴつの6つの面（技の名前・効果・数字）</div>
+    ${c.moves.map((m,i)=>`
+      <div class="row6">
+        <span class="n">${i+1}</span>
+        <input id="mn${i}" maxlength="16" value="${esc(m.name)}" placeholder="技の名前">
+        <select id="mt${i}">${Object.entries(TYPE_LABEL).map(([t,l])=>`<option value="${t}" ${m.type===t?"selected":""}>${l}</option>`).join("")}</select>
+        <input class="val" id="mv${i}" type="number" inputmode="numeric" step="100" min="0" max="9999" value="${m.v}" ${m.type==="miss"?"disabled":""}>
+      </div>`).join("")}
+    <div class="note">ランダムは、入れた数字から ${"その3倍"} までのどれかが出ます。体力は ${MAX_HP.toLocaleString()} です。1つは 5000 くらいの大技を入れると盛り上がります。</div>
+    <div class="pick-foot">
+      ${e.idx!==null?`<button class="btn" id="del">このキャラを消す</button>`:""}
+      <button class="btn red" id="save">保存する</button>
+    </div>
+    <div class="note">作ったキャラは、このスマホ（ブラウザ）の中だけに保存されます。</div>
+  </div>`;
+  const sync=()=>{
+    c.name=ename.value.trim();c.quote=equote.value.trim();
+    c.moves.forEach((m,i)=>{
+      m.name=document.getElementById("mn"+i).value.trim();
+      m.type=document.getElementById("mt"+i).value;
+      m.v=Math.max(0,Math.min(9999,parseInt(document.getElementById("mv"+i).value)||0));
+      if(m.type==="miss")m.v=0;
+      if(m.type==="rand")m.v2=Math.min(9999,Math.max(m.v,m.v*3));else delete m.v2;
+    });
+  };
+  ename.oninput=()=>{sync();prev.innerHTML=customArt(c).replace('class="av"','class="av" style="width:110px;height:110px"')};
+  app.querySelectorAll("[data-col]").forEach(b=>b.onclick=()=>{sync();c.color=b.dataset.col;render()});
+  c.moves.forEach((m,i)=>document.getElementById("mt"+i).onchange=()=>{sync();render()});
+  back.onclick=()=>go(e.from);
+  save.onclick=()=>{
+    sync();
+    if(!c.name){ename.focus();ename.placeholder="名前を入れてください";return}
+    c.moves.forEach((m,i)=>{if(!m.name)m.name=["ひっさつ技","パンチ","すべった","キック","ひと休み","とっておき"][i]});
+    if(e.idx===null)S.custom.push(c);else S.custom[e.idx]=c;
+    saveChars();go(e.from==="title"?"pick":e.from);
+  };
+  if(window.del)del.onclick=()=>{
+    if(del.dataset.sure){S.custom.splice(e.idx,1);saveChars();S.pick=[null,null];go("pick")}
+    else{del.dataset.sure="1";del.textContent="もう一度押すと消えます"}
+  };
+}
+
+render();
+</script>
+</body></html>
