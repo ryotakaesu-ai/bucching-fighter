@@ -164,25 +164,25 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   .fighter{padding:7px 6px;border-width:2px;border-radius:12px 9px 13px 8px}
   .fighter.turn{box-shadow:0 0 0 3px var(--yellow)}
   .f-top{gap:5px;align-items:flex-start}
-  .f-top .av{width:42px;height:42px}
-  .side{font-size:11px;line-height:1.2}
-  .f-name{font-size:13px;line-height:1.2;word-break:break-all}
-  .hp{height:9px;margin-top:4px;border-width:1.5px}
-  .hp-num{font-size:10px;margin-top:1px}
-  .moves{margin-top:6px;gap:1px}
-  .moves li{grid-template-columns:14px 1fr;grid-template-areas:"n m" "n v";column-gap:4px;row-gap:0;padding:2px 3px;border-radius:5px;align-items:start}
-  .moves .n{grid-area:n;font-size:14px;line-height:1.3}
-  .moves .m{grid-area:m;font-size:11.5px;line-height:1.3}
-  .moves .v{grid-area:v;font-size:10.5px;line-height:1.25;white-space:normal}
+  .f-top .av{width:50px;height:50px}
+  .side{font-size:12.5px;line-height:1.2}
+  .f-name{font-size:16px;line-height:1.15;word-break:break-all}
+  .hp{height:12px;margin-top:4px;border-width:2px}
+  .hp-num{font-size:11.5px;margin-top:2px;color:var(--ink);white-space:nowrap}
+  .moves{margin-top:8px;gap:4px}
+  .moves li{grid-template-columns:18px 1fr;grid-template-areas:"n m" "n v";column-gap:4px;row-gap:0;padding:2px 3px;border-radius:5px;align-items:start}
+  .moves .n{grid-area:n;font-size:19px;line-height:1.2}
+  .moves .m{grid-area:m;font-size:15px;line-height:1.3;font-weight:700}
+  .moves .v{grid-area:v;font-size:13px;line-height:1.3;white-space:normal;color:var(--ink)}
   .pop{font-size:24px;top:12px;right:6px}
   .stage{position:sticky;bottom:0;z-index:5;margin-block:8px 0;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));
     padding:4px 16px calc(8px + env(safe-area-inset-bottom,0px));gap:2px;
     background:var(--paper);border-top:2px solid var(--ink);box-shadow:0 -6px 14px rgba(42,42,48,.08)}
   .desk{height:44px}
   .pencil{top:2px;scale:.62}
-  .result{min-height:38px;font-size:14px;line-height:1.3}
-  .result .big{font-size:19px}
-  .roll-btn{font-size:18px;padding:10px 20px;width:100%;margin-top:4px}
+  .result{min-height:40px;font-size:16px;line-height:1.3}
+  .result .big{font-size:22px}
+  .roll-btn{font-size:20px;padding:11px 20px;width:100%;margin-top:4px}
   .log{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
